@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -19,16 +20,18 @@ import (
 )
 
 type Config struct {
-	DBURL     string
-	JWTSecret string
-	Port      string
+	DBURL          string
+	JWTSecret      string
+	Port           string
+	AllowedOrigins string
 }
 
 func loadConfig() Config {
 	return Config{
-		DBURL:     getenv("DB_URL", ""),
-		JWTSecret: getenv("JWT_SECRET", ""),
-		Port:      getenv("PORT", "8080"),
+		DBURL:          getenv("DB_URL", ""),
+		JWTSecret:      getenv("JWT_SECRET", ""),
+		Port:           getenv("PORT", "8080"),
+		AllowedOrigins: getenv("ALLOWED_ORIGINS", "http://localhost:5173"),
 	}
 }
 
@@ -37,6 +40,21 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// allowedOrigins parses a comma-separated origin list, trimming whitespace and
+// dropping empty entries. Never returns an empty slice.
+func allowedOrigins(raw string) []string {
+	var origins []string
+	for _, o := range strings.Split(raw, ",") {
+		if o = strings.TrimSpace(o); o != "" {
+			origins = append(origins, o)
+		}
+	}
+	if len(origins) == 0 {
+		return []string{"http://localhost:5173"}
+	}
+	return origins
 }
 
 func main() {
@@ -56,7 +74,7 @@ func main() {
 
 	r := chi.NewRouter()
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{"http://localhost:5173"},
+		AllowedOrigins:   allowedOrigins(cfg.AllowedOrigins),
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
 		ExposedHeaders:   []string{"Link"},

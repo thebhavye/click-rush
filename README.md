@@ -19,7 +19,7 @@ migrations/           SQL schema (users, games)
 frontend/             React SPA (Vite), base URL from VITE_API_URL
 ```
 
-## Running locally (clean clone)
+## Run locally 
 
 ### 1. Database
 

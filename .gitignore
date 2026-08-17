@@ -1,0 +1,23 @@
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# Go build artifacts
+bin/
+*.exe
+*.test
+*.out
+
+# Frontend dependencies + build output
+node_modules/
+dist/
+
+# Local perf harness output (not for the repo)
+frontend/perf/
+
+# OS / editor
+.DS_Store
+
+# Runtime server logs
+*.log
